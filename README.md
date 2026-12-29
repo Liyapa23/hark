@@ -30,6 +30,8 @@ Say “new line”, “new paragraph” or “scratch that” as you go. Cancell
 ## On the iPhone
 The app and its keyboard are in `ios/`. In any app, switch to the Hark keyboard and tap Speak. The first time, it opens Hark, because iOS does not let a keyboard record. Swipe back and keep talking. After that it stays ready for as long as you choose, and an orange dot shows the microphone is open. Sound is thrown away unless you are dictating.
 
+The keyboard has British English autocorrect, which knows your dictionary, and an emoji page with skin tones. Tap delete straight after a correction to get back what you typed. The emoji list comes from Unicode (`ios/Support/Unicode-License.txt`).
+
 It also has history, notes, dictionary, snippets and figures, plus buttons for Control Centre, the Lock Screen and Shortcuts.
 
 To put it on your phone, make `ios/Local.xcconfig` as described in `ios/Config.xcconfig`, open `ios/Hark.xcodeproj` in Xcode and press Run. Then switch on the keyboard and Allow Full Access in Settings.

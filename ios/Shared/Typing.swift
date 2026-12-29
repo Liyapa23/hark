@@ -43,6 +43,14 @@ enum Typing {
         return b.count < inserted.count && inserted.hasSuffix(b) ? inserted.count : nil
     }
 
+    /// Which text box the keyboard is in. Apple says there is always an answer, but while a keyboard is closing there can be none,
+    /// and asking the usual way then crashes. This asks in a way that can take no for an answer.
+    static func boxID(_ proxy: AnyObject) -> String? {
+        let ask = NSSelectorFromString("documentIdentifier")
+        guard proxy.responds(to: ask), let id = proxy.perform(ask)?.takeUnretainedValue() else { return nil }
+        return (id as? UUID)?.uuidString
+    }
+
     /// After these, the keyboard goes back to letters by itself.
     static func returnsToLetters(after key: String) -> Bool { key == " " || key == "'" }
 

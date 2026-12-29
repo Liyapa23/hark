@@ -65,6 +65,7 @@ final class KeysView: UIView {
             case .numbers: c.show("123", size: 15); c.accessibilityLabel = "Numbers"
             case .symbols: c.show("#+=", size: 15); c.accessibilityLabel = "Symbols"
             case .globe: c.show(icon: "globe"); c.accessibilityLabel = "Next keyboard"
+            case .emoji: c.show(icon: "face.smiling"); c.accessibilityLabel = "Emoji"
             case .space: c.show("", size: 15); c.side = false; c.accessibilityLabel = "Space"
             case .enter:
                 if enterLabel == "return" { c.show(icon: "return.left") } else { c.show(enterLabel, size: 15) }
@@ -91,7 +92,7 @@ final class KeysView: UIView {
                 if Date().timeIntervalSince(lastShift) < 0.32 { lastShift = .distantPast; onShiftTwice?() } else { lastShift = .now; onKey?(.shift, nil) }
             case .space: f.timer = later(0.4) { [weak self, weak f] in if let self, let f { f.sliding = true; f.start.x = touch.location(in: self).x; self.fade(true) } }
             case .globe: if let e, let v = caps[.globe] { onGlobe?(v, e) }
-            case .letters, .numbers, .symbols, .enter: break
+            case .letters, .numbers, .symbols, .emoji, .enter: break
             }
         }
     }

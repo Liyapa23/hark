@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 
 enum Page: Equatable { case letters, numbers, symbols }
-enum Key: Hashable { case char(String), shift, delete, letters, numbers, symbols, globe, space, enter }
+enum Key: Hashable { case char(String), shift, delete, letters, numbers, symbols, globe, emoji, space, enter }
 
 /// Where every key sits. `touch` areas meet edge to edge, so there is no dead gap between keys.
 struct KeyPlan {
@@ -42,10 +42,11 @@ struct KeyPlan {
         for (j, c) in r[2].enumerated() { add(.char(c), start + CGFloat(j) * each, each, 2) }
         add(.delete, w - side - wide, wide, 2, from: start + middle, to: w)
         // Bottom row.
-        let end = unit * 2.5, small = globe ? unit * 1.25 : end
+        let end = unit * 2.5, small = unit * 1.25
         var x = side
         add(page == .letters ? .numbers : .letters, x, small, 3, from: 0); x += small
         if globe { add(.globe, x, small, 3); x += small }
+        add(.emoji, x, small, 3); x += small
         add(.space, x, w - side - end - x, 3)
         add(.enter, w - side - end, end, 3, to: w)
     }

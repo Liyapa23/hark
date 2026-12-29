@@ -66,6 +66,7 @@ final class Phone {
     var sounds: Bool { didSet { d.set(sounds, forKey: "sounds") } }
     var haptics: Bool { didSet { Common.haptics = haptics } }
     var clicks: Bool { didSet { Common.clicks = clicks } }
+    var autocorrect: Bool { didSet { Common.autocorrect = autocorrect } }
 
     @ObservationIgnored private let d = UserDefaults.standard
     @ObservationIgnored let store: Store
@@ -94,6 +95,7 @@ final class Phone {
         #if DEBUG
         // The choice is remembered, because iOS drops launch arguments when the keyboard opens the app.
         let args = ProcessInfo.processInfo.arguments
+        if args.contains("-check-emoji") { EmojiInk.check() }
         if args.contains("-pretend") { d.set(true, forKey: "pretend") }
         if args.contains("-real") { d.set(false, forKey: "pretend"); d.set(false, forKey: "sample") }
         if args.contains("-sample") { d.set(true, forKey: "sample") }
@@ -113,7 +115,7 @@ final class Phone {
         keep = Keep(rawValue: d.string(forKey: "keep") ?? "") ?? .forever
         theme = Theme(rawValue: d.string(forKey: "theme") ?? "") ?? .system
         sounds = d.object(forKey: "sounds") as? Bool ?? false
-        haptics = Common.haptics; clicks = Common.clicks
+        haptics = Common.haptics; clicks = Common.clicks; autocorrect = Common.autocorrect
         notice = trouble
         #if DEBUG
         if d.bool(forKey: "sample") { Sample.fill(store) }
@@ -379,6 +381,7 @@ final class Phone {
         entries = (try? store.history(matching: search)) ?? []; terms = (try? store.terms()) ?? []; snippets = (try? store.snippets()) ?? []
         notes = (try? store.notes()) ?? []; transforms = (try? store.transforms()) ?? []
         insights = (try? store.insights()) ?? .init()
+        Common.words = Array(Set(terms.flatMap { $0.write.split(whereSeparator: \.isWhitespace).map(String.init) }.filter { $0.count > 1 && $0.allSatisfy { $0.isLetter || $0 == "'" } })).sorted()
     }
     private func applyKeep() { if keep == .month { try? store.deleteHistory(before: Date(timeIntervalSinceNow: -30 * 86400)) } }
     func copy(_ s: String) { UIPasteboard.general.string = s; notice = "Copied"; tapFelt() }

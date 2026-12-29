@@ -35,3 +35,21 @@ final class TypingTests: XCTestCase {
     func testAllLettersArePresentInUKOrder() { XCTAssertEqual(KeyPlan.rows(.letters).map { $0.joined() }, ["qwertyuiop", "asdfghjkl", "zxcvbnm"]); XCTAssertTrue(KeyPlan.rows(.numbers)[1].contains("£")) }
     func testDictationFitsTheTextBeforeIt() { XCTAssertEqual(Cleaner.fit("Hello there.", after: "Hi."), " Hello there."); XCTAssertEqual(Cleaner.fit("The plan.", after: "Here is"), " the plan."); XCTAssertEqual(Cleaner.fit("Hello.", after: nil), "Hello.") }
 }
+
+final class PlanTests: XCTestCase {
+    func testEveryPointHasOneKey() {
+        for globe in [true, false] { for page in [Page.letters, .numbers, .symbols] {
+            let p = KeyPlan(page: page, size: CGSize(width: 440, height: 222), globe: globe)
+            XCTAssertTrue(p.spots.contains { $0.key == .emoji }); XCTAssertEqual(p.spots.contains { $0.key == .globe }, globe)
+            for x in stride(from: 1.0, to: 440, by: 7) { for y in stride(from: 1.0, to: 222, by: 9) { XCTAssertEqual(p.spots.filter { $0.touch.contains(CGPoint(x: x, y: y)) }.count, 1, "\(x) \(y)") } }
+        } }
+    }
+}
+
+final class BoxTests: XCTestCase {
+    final class Box: NSObject { var id: NSUUID?; @objc func documentIdentifier() -> NSUUID? { id } }
+    func testNoBoxIsNotACrash() {
+        let b = Box(); XCTAssertNil(Typing.boxID(b)); XCTAssertNil(Typing.boxID(NSObject()))
+        let id = UUID(); b.id = id as NSUUID; XCTAssertEqual(Typing.boxID(b), id.uuidString)
+    }
+}

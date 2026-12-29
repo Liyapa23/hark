@@ -19,6 +19,8 @@ struct SettingsScreen: View {
                 part("Keyboard") {
                     pick("Stay ready for", Phone.Ready.allCases, \.name, $phone.ready)
                     Text("After you use the keyboard, the microphone stays open this long so the next dictation starts at once. Sound is thrown away unless you are dictating. iOS shows an orange dot while it is open.").font(.subheadline).foregroundStyle(Look.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 16).padding(.bottom, 14)
+                    Hair(); toggle("Autocorrect", $phone.autocorrect)
+                    Text("Uses this iPhone’s British English checker, your dictionary and the names in your contacts. To put back what you typed, tap delete straight after.").font(.subheadline).foregroundStyle(Look.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 16).padding(.bottom, 14)
                     Hair(); toggle("Key clicks", $phone.clicks)
                     Hair(); toggle("Buzz when I tap", $phone.haptics)
                     Hair(); toggle("Sound at start and stop", $phone.sounds)

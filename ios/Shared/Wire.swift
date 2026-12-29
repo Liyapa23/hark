@@ -135,6 +135,11 @@ enum Common {
     static var style: String { get { box.string(forKey: "style") ?? "formal" } set { box.set(newValue, forKey: "style") } }
     static var haptics: Bool { get { box.object(forKey: "haptics") as? Bool ?? true } set { box.set(newValue, forKey: "haptics") } }
     static var clicks: Bool { get { box.object(forKey: "clicks") as? Bool ?? true } set { box.set(newValue, forKey: "clicks") } }
+    static var autocorrect: Bool { get { box.object(forKey: "autocorrect") as? Bool ?? true } set { box.set(newValue, forKey: "autocorrect") } }
+    /// The owner's dictionary, so the keyboard spells those words their way.
+    static var words: [String] { get { box.stringArray(forKey: "words") ?? [] } set { if newValue != words { box.set(newValue, forKey: "words") } } }
+    /// How often each word was put back after a correction.
+    static var putBack: [String: Int] { get { box.dictionary(forKey: "putBack") as? [String: Int] ?? [:] } set { box.set(newValue, forKey: "putBack") } }
     /// The keyboard sets this each time it opens with Full Access, so the app can tick off the setup step.
     static var keyboardSeen: Date? { get { box.object(forKey: "keyboardSeen") as? Date } set { box.set(newValue, forKey: "keyboardSeen") } }
 }

@@ -11,12 +11,15 @@ final class StripState {
     var style = "formal"
     var canUndo = false
     var canRepeat = false
+    /// The word being typed, when it looks like a slip.
+    var fix: Fixer.Fix?
     @ObservationIgnored var speak: ((@escaping (URL) -> Void) -> Void) = { _ in }
     @ObservationIgnored var finish = {}
     @ObservationIgnored var cancel = {}
     @ObservationIgnored var undo = {}
     @ObservationIgnored var again = {}
     @ObservationIgnored var choose: (String) -> Void = { _ in }
+    @ObservationIgnored var take: (String) -> Void = { _ in }
     static let styles = [("formal", "Formal"), ("casual", "Casual"), ("veryCasual", "Very casual"), ("excited", "Excited")]
 }
 
@@ -37,7 +40,14 @@ struct StripView: View {
                 Text(why).font(.system(size: 14, weight: .medium)).lineLimit(2).minimumScaleFactor(0.8).padding(.leading, 8)
                 Spacer(); speak
             default:
-                if choosing {
+                if let f = s.fix, !waiting {
+                    HStack(spacing: 6) {
+                        chip("“\(f.typed)”", f.typed, false, "Keep \(f.typed)")
+                        if let b = f.best { chip(b, b, true, "Change to \(b)") }
+                        ForEach(f.others, id: \.self) { chip($0, $0, false, "Change to \($0)") }
+                    }.frame(maxWidth: .infinity)
+                    speak
+                } else if choosing {
                     ForEach(StripState.styles, id: \.0) { id, name in
                         Button { s.choose(id); choosing = false } label: {
                             Text(name).font(.system(size: 14, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 4).frame(maxWidth: .infinity).frame(height: 36)
@@ -57,6 +67,13 @@ struct StripView: View {
             }
         }
         .foregroundStyle(Look.ink).padding(.horizontal, 6).frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    /// The one on a white plate goes in by itself at the next space.
+    private func chip(_ t: String, _ w: String, _ next: Bool, _ l: String) -> some View {
+        Button { s.take(w) } label: {
+            Text(t).font(.system(size: 15, weight: next ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.65).padding(.horizontal, 6).frame(maxWidth: .infinity).frame(height: 36)
+                .foregroundStyle(Look.ink).background(next ? Color(uiColor: Look.uiKey) : Look.ink.opacity(0.01), in: .rect(cornerRadius: 10)).contentShape(.rect)
+        }.buttonStyle(.plain).accessibilityLabel(l)
     }
     private var waiting: Bool { switch s.talk { case .opening, .asking: true; default: false } }
     private var speak: some View {
