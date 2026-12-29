@@ -1,0 +1,256 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		4A0000000000000000000101 = {isa = PBXBuildFile; productRef = 4A0000000000000000000102; };
+		4A0000000000000000000201 = {isa = PBXBuildFile; fileRef = 4A0000000000000000000021; };
+		4A0000000000000000000211 = {isa = PBXBuildFile; fileRef = 4A0000000000000000000022; };
+		4A0000000000000000000401 = {isa = PBXBuildFile; productRef = 4A0000000000000000000402; };
+		4A0000000000000000000150 = {isa = PBXBuildFile; fileRef = 4A0000000000000000000203; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4A0000000000000000000151 = {isa = PBXBuildFile; fileRef = 4A0000000000000000000303; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4A0000000000000000000160 = {isa = PBXContainerItemProxy; containerPortal = 4A0000000000000000000001; proxyType = 1; remoteGlobalIDString = 4A0000000000000000000200; remoteInfo = HarkKeyboard; };
+		4A0000000000000000000170 = {isa = PBXTargetDependency; target = 4A0000000000000000000200; targetProxy = 4A0000000000000000000160; };
+		4A0000000000000000000161 = {isa = PBXContainerItemProxy; containerPortal = 4A0000000000000000000001; proxyType = 1; remoteGlobalIDString = 4A0000000000000000000300; remoteInfo = HarkWidgets; };
+		4A0000000000000000000171 = {isa = PBXTargetDependency; target = 4A0000000000000000000300; targetProxy = 4A0000000000000000000161; };
+		4A0000000000000000000180 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (4A0000000000000000000150, 4A0000000000000000000151, ); name = "Embed extensions"; runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		4A0000000000000000000021 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Cleaner.swift; path = ../Sources/HarkCore/Cleaner.swift; sourceTree = "<group>"; };
+		4A0000000000000000000022 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Style.swift; path = ../Sources/HarkCore/Style.swift; sourceTree = "<group>"; };
+		4A0000000000000000000103 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Hark.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4A0000000000000000000203 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HarkKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4A0000000000000000000303 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HarkWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4A0000000000000000000403 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HarkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4A0000000000000000000010 = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		4A0000000000000000000011 = {isa = PBXFileSystemSynchronizedRootGroup; path = Keyboard; sourceTree = "<group>"; };
+		4A0000000000000000000012 = {isa = PBXFileSystemSynchronizedRootGroup; path = Widgets; sourceTree = "<group>"; };
+		4A0000000000000000000013 = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		4A0000000000000000000014 = {isa = PBXFileSystemSynchronizedRootGroup; path = Kit; sourceTree = "<group>"; };
+		4A0000000000000000000015 = {isa = PBXFileSystemSynchronizedRootGroup; path = Intents; sourceTree = "<group>"; };
+		4A0000000000000000000016 = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
+		4A0000000000000000000017 = {isa = PBXFileSystemSynchronizedRootGroup; path = Support; sourceTree = "<group>"; };
+		4A0000000000000000000002 = {isa = PBXGroup; children = (4A0000000000000000000004, 4A0000000000000000000010, 4A0000000000000000000011, 4A0000000000000000000012, 4A0000000000000000000013, 4A0000000000000000000014, 4A0000000000000000000015, 4A0000000000000000000016, 4A0000000000000000000017, 4A0000000000000000000021, 4A0000000000000000000022, 4A0000000000000000000003, ); sourceTree = "<group>"; };
+		4A0000000000000000000003 = {isa = PBXGroup; children = (4A0000000000000000000103, 4A0000000000000000000203, 4A0000000000000000000303, 4A0000000000000000000403, ); name = Products; sourceTree = "<group>"; };
+		4A0000000000000000000104 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (4A0000000000000000000101, ); runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000105 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000106 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000100 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A0000000000000000000107;
+			buildPhases = (4A0000000000000000000105, 4A0000000000000000000104, 4A0000000000000000000106, 4A0000000000000000000180, );
+			buildRules = ();
+			dependencies = (4A0000000000000000000170, 4A0000000000000000000171, );
+			fileSystemSynchronizedGroups = (4A0000000000000000000010, 4A0000000000000000000013, 4A0000000000000000000014, 4A0000000000000000000015, );
+			name = Hark;
+			packageProductDependencies = (4A0000000000000000000102, );
+			productName = Hark;
+			productReference = 4A0000000000000000000103;
+			productType = "com.apple.product-type.application";
+		};
+		4A0000000000000000000108 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Support/Hark.entitlements;
+				INFOPLIST_FILE = "Support/App-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Hark;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HARK_ID)";
+				PRODUCT_NAME = Hark;
+			};
+			name = Debug;
+		};
+		4A0000000000000000000109 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Support/Hark.entitlements;
+				INFOPLIST_FILE = "Support/App-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Hark;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HARK_ID)";
+				PRODUCT_NAME = Hark;
+			};
+			name = Release;
+		};
+		4A0000000000000000000107 = {isa = XCConfigurationList; buildConfigurations = (4A0000000000000000000108, 4A0000000000000000000109, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		4A0000000000000000000102 = {isa = XCSwiftPackageProductDependency; package = 4A0000000000000000000020; productName = HarkCore; };
+		4A0000000000000000000204 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000205 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (4A0000000000000000000201, 4A0000000000000000000211, ); runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000206 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000200 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A0000000000000000000207;
+			buildPhases = (4A0000000000000000000205, 4A0000000000000000000204, 4A0000000000000000000206, );
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (4A0000000000000000000011, 4A0000000000000000000013, 4A0000000000000000000014, );
+			name = HarkKeyboard;
+			packageProductDependencies = ();
+			productName = HarkKeyboard;
+			productReference = 4A0000000000000000000203;
+			productType = "com.apple.product-type.app-extension";
+		};
+		4A0000000000000000000208 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Support/Hark.entitlements;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				SKIP_INSTALL = YES;
+				INFOPLIST_FILE = "Support/Keyboard-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Hark;
+				OTHER_LDFLAGS = ("$(inherited)", "-Wl,-dead_strip_dylibs");
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HARK_ID).keyboard";
+				PRODUCT_NAME = HarkKeyboard;
+			};
+			name = Debug;
+		};
+		4A0000000000000000000209 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Support/Hark.entitlements;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				SKIP_INSTALL = YES;
+				INFOPLIST_FILE = "Support/Keyboard-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Hark;
+				OTHER_LDFLAGS = ("$(inherited)", "-Wl,-dead_strip_dylibs");
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HARK_ID).keyboard";
+				PRODUCT_NAME = HarkKeyboard;
+			};
+			name = Release;
+		};
+		4A0000000000000000000207 = {isa = XCConfigurationList; buildConfigurations = (4A0000000000000000000208, 4A0000000000000000000209, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		4A0000000000000000000304 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000305 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000306 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000300 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A0000000000000000000307;
+			buildPhases = (4A0000000000000000000305, 4A0000000000000000000304, 4A0000000000000000000306, );
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (4A0000000000000000000012, 4A0000000000000000000013, 4A0000000000000000000014, 4A0000000000000000000015, );
+			name = HarkWidgets;
+			packageProductDependencies = ();
+			productName = HarkWidgets;
+			productReference = 4A0000000000000000000303;
+			productType = "com.apple.product-type.app-extension";
+		};
+		4A0000000000000000000308 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Support/Hark.entitlements;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				SKIP_INSTALL = YES;
+				INFOPLIST_FILE = "Support/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Hark;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HARK_ID).widgets";
+				PRODUCT_NAME = HarkWidgets;
+			};
+			name = Debug;
+		};
+		4A0000000000000000000309 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Support/Hark.entitlements;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				SKIP_INSTALL = YES;
+				INFOPLIST_FILE = "Support/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Hark;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HARK_ID).widgets";
+				PRODUCT_NAME = HarkWidgets;
+			};
+			name = Release;
+		};
+		4A0000000000000000000307 = {isa = XCConfigurationList; buildConfigurations = (4A0000000000000000000308, 4A0000000000000000000309, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		4A0000000000000000000404 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (4A0000000000000000000401, ); runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000405 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000406 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4A0000000000000000000400 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A0000000000000000000407;
+			buildPhases = (4A0000000000000000000405, 4A0000000000000000000404, 4A0000000000000000000406, );
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (4A0000000000000000000016, 4A0000000000000000000013, );
+			name = HarkTests;
+			packageProductDependencies = (4A0000000000000000000402, );
+			productName = HarkTests;
+			productReference = 4A0000000000000000000403;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		4A0000000000000000000408 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HARK_ID).tests";
+				PRODUCT_NAME = HarkTests;
+			};
+			name = Debug;
+		};
+		4A0000000000000000000409 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HARK_ID).tests";
+				PRODUCT_NAME = HarkTests;
+			};
+			name = Release;
+		};
+		4A0000000000000000000407 = {isa = XCConfigurationList; buildConfigurations = (4A0000000000000000000408, 4A0000000000000000000409, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		4A0000000000000000000402 = {isa = XCSwiftPackageProductDependency; package = 4A0000000000000000000020; productName = HarkCore; };
+		4A0000000000000000000020 = {isa = XCLocalSwiftPackageReference; relativePath = ..; };
+		4A0000000000000000000001 = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2660; };
+			buildConfigurationList = 4A0000000000000000000006;
+			developmentRegion = "en-GB";
+			hasScannedForEncodings = 0;
+			knownRegions = ("en-GB", Base, );
+			mainGroup = 4A0000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (4A0000000000000000000020, );
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4A0000000000000000000003;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (4A0000000000000000000100, 4A0000000000000000000200, 4A0000000000000000000300, 4A0000000000000000000400, );
+		};
+		4A0000000000000000000007 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4A0000000000000000000004;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		4A0000000000000000000008 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4A0000000000000000000004;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		4A0000000000000000000006 = {isa = XCConfigurationList; buildConfigurations = (4A0000000000000000000007, 4A0000000000000000000008, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = 4A0000000000000000000001;
+}

@@ -1,0 +1,9 @@
+# Your own signing details stay on your Mac.
+Local.xcconfig
+# The folder above ignores Xcode projects. This one is written by hand and belongs here.
+!Hark.xcodeproj/
+xcuserdata/
+*.xcuserstate
+build/
+DerivedData/
+.DS_Store

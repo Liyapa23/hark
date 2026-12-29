@@ -1,5 +1,6 @@
 import AVFoundation
 import CoreAudio
+import HarkCore
 import Synchronization
 
 struct MicDevice: Identifiable, Hashable { let id: String; let name: String }
@@ -162,23 +163,5 @@ final class Mic: @unchecked Sendable {
         var id = AudioDeviceID(0), size = UInt32(MemoryLayout<AudioDeviceID>.size), u = uid as CFString
         let st = withUnsafeMutablePointer(to: &u) { AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &addr, UInt32(MemoryLayout<CFString>.size), $0, &size, &id) }
         return st == noErr && id != 0 ? id : nil
-    }
-}
-
-/// Changes the microphone's sound into the format the speech model wants, piece by piece.
-final class Resampler {
-    private let c: AVAudioConverter
-    init?(from: AVAudioFormat, to: AVAudioFormat) { guard let c = AVAudioConverter(from: from, to: to) else { return nil }; c.primeMethod = .none; self.c = c }
-    /// Pass nil once at the end to get the last few milliseconds out.
-    func convert(_ b: AVAudioPCMBuffer?) -> AVAudioPCMBuffer? {
-        let cap = AVAudioFrameCount(Double(b?.frameLength ?? 0) * c.outputFormat.sampleRate / c.inputFormat.sampleRate) + 512
-        guard let out = AVAudioPCMBuffer(pcmFormat: c.outputFormat, frameCapacity: cap) else { return nil }
-        var given = false
-        c.convert(to: out, error: nil) { _, status in
-            guard let b else { status.pointee = .endOfStream; return nil }
-            if given { status.pointee = .noDataNow; return nil }
-            given = true; status.pointee = .haveData; return b
-        }
-        return out.frameLength > 0 ? out : nil
     }
 }

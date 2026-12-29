@@ -104,6 +104,16 @@ final class HoldTests: XCTestCase {
     }
     func testHold() { XCTAssertEqual(run([(.press, 0), (.release, 2)]), [.start, .finish]) }
     func testQuickTapIsNothing() { XCTAssertEqual(run([(.press, 0), (.release, 0.1), (.tick, 0.2), (.tick, 0.6)]), [.start, .cancel]) }
+    func testAStartSaidTwice() {
+        XCTAssertEqual(Cleaner().clean("Can you? Can you check slide four?"), "Can you check slide four?"); XCTAssertEqual(Cleaner().clean("I think, I think it works."), "I think it works.")
+        XCTAssertEqual(Cleaner().clean("Are you sure? Are you sure?"), "Are you sure? Are you sure?"); XCTAssertEqual(Cleaner().clean("Thank you. Thank you for coming."), "Thank you. Thank you for coming.")
+    }
+    func testControlMeansCommand() { XCTAssertEqual(run([(.press, 0), (.control, 0.2), (.release, 2)]), [.start, .command, .finish]) }
+    func testThirdQuickTapCancels() { XCTAssertEqual(run([(.press, 0), (.release, 0.1), (.press, 0.3), (.release, 0.4), (.press, 0.6), (.release, 0.7)]), [.start, .handsFree, .cancel]) }
+    func testBarClicks() {
+        XCTAssertEqual(run([(.clickStart, 0), (.otherKey, 1), (.clickFinish, 3), (.clickFinish, 4)]), [.start, .handsFree, .finish])
+        XCTAssertEqual(run([(.clickStart, 0), (.clickCancel, 3), (.press, 4), (.release, 6)]), [.start, .handsFree, .cancel, .start, .finish])
+    }
     func testDoubleTap() { XCTAssertEqual(run([(.press, 0), (.release, 0.1), (.press, 0.3), (.release, 0.4), (.press, 9), (.release, 9.1)]), [.start, .handsFree, .finish]) }
     func testSpaceLocks() { XCTAssertEqual(run([(.press, 0), (.space, 1), (.release, 1.2), (.press, 5), (.release, 5.1)]), [.start, .handsFree, .finish]) }
     func testShortcutCancels() { XCTAssertEqual(run([(.press, 0), (.otherKey, 0.5), (.release, 0.7)]), [.start, .cancel]) }

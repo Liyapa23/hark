@@ -1,10 +1,11 @@
 import AppKit
 import HarkCore
 import SwiftUI
+import UniformTypeIdentifiers
 
-enum Page: String, CaseIterable, Identifiable { case home = "Home", history = "History", dictionary = "Dictionary", settings = "Settings"
+enum Page: String, CaseIterable, Identifiable { case home = "Home", history = "History", notes = "Notes", meetings = "Meetings", dictionary = "Dictionary", snippets = "Snippets", style = "Style", rewrites = "Rewrites", figures = "Figures", settings = "Settings"
     var id: String { rawValue }
-    var icon: String { switch self { case .home: "waveform"; case .history: "clock"; case .dictionary: "character.book.closed"; case .settings: "slider.horizontal.3" } } }
+    var icon: String { switch self { case .home: "waveform"; case .history: "clock"; case .notes: "note.text"; case .meetings: "person.2"; case .dictionary: "character.book.closed"; case .snippets: "text.quote"; case .style: "textformat"; case .rewrites: "wand.and.outline"; case .figures: "chart.bar"; case .settings: "slider.horizontal.3" } } }
 
 struct MainView: View {
     @Bindable var model: Model
@@ -14,6 +15,7 @@ struct MainView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Hark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Look.ink).padding(.horizontal, 12).padding(.bottom, 14)
                 ForEach(Page.allCases) { p in
+                    if p == .dictionary || p == .figures { Hair().padding(.horizontal, 12).padding(.vertical, 6) }
                     Button { page = p } label: {
                         HStack(spacing: 10) { Image(systemName: p.icon).frame(width: 18); Text(p.rawValue); Spacer(minLength: 0) }
                             .font(.system(size: 13, weight: page == p ? .semibold : .regular)).foregroundStyle(Look.ink)
@@ -29,16 +31,23 @@ struct MainView: View {
             .padding(.top, 44).padding(.bottom, 16).padding(.horizontal, 8).frame(width: 178)
             .glassEffect(.regular, in: .rect(cornerRadius: 18)).padding(8)
 
-            ScrollView {
+            if page == .notes { NotesView(model: model).clipShape(.rect(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Look.hair, lineWidth: 0.5)).padding(.top, 44).padding([.trailing, .bottom], 16).padding(.leading, 8) }
+            else { ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     switch page {
                     case .home: HomePage(model: model)
                     case .history: HistoryPage(model: model)
                     case .dictionary: DictionaryPage(model: model)
                     case .settings: SettingsPage(model: model)
+                    case .meetings: MeetingsPage(model: model)
+                    case .snippets: SnippetsPage(model: model)
+                    case .style: StylePage(model: model)
+                    case .rewrites: TransformsPage(model: model)
+                    case .figures: FiguresPage(model: model)
+                    case .notes: EmptyView()
                     }
                 }.frame(maxWidth: 680, alignment: .leading).padding(.horizontal, 28).padding(.top, 44).padding(.bottom, 32).frame(maxWidth: .infinity)
-            }.scrollIndicators(.automatic)
+            }.scrollIndicators(.automatic) }
         }
         .background(Look.ground).tint(Look.ink).ignoresSafeArea()
         .overlay(alignment: .bottom) {
@@ -56,12 +65,19 @@ struct HomePage: View {
     @State private var scratch = ""
     var body: some View {
         if !model.ready { SetupPlate(model: model) }
+        if !model.hints.isEmpty { Plate { ForEach(Array(model.hints.prefix(3).enumerated()), id: \.element) { i, h in
+            if i > 0 { Hair() }
+            HStack(spacing: 10) {
+                Text("You changed “\(h.heard)” to \(Text(h.write).bold()). Write it that way every time?").font(.system(size: 13)).foregroundStyle(Look.ink).fixedSize(horizontal: false, vertical: true); Spacer()
+                Button("Yes") { model.teach(h.write, heard: [h.heard]); model.hints.removeAll { $0 == h } }.buttonStyle(InkButton()); Button("No") { model.hints.removeAll { $0 == h } }.buttonStyle(QuietButton())
+            }.padding(.horizontal, 16).padding(.vertical, 11)
+        } } }
         VStack(alignment: .leading, spacing: 26) {
             HStack { Text("Hold \(model.talkKey.short) and speak"); Spacer(); Text("Let go to paste") }.font(.system(size: 13, weight: .medium)).foregroundStyle(Look.onBlack.opacity(0.75))
             HStack(alignment: .bottom, spacing: 40) {
                 figure(model.stats.typicalWaitMs > 0 ? String(format: "%.2f", Double(model.stats.typicalWaitMs) / 1000) : "–", "seconds, typical wait", 1)
-                figure(model.stats.wordsThisWeek.formatted(), "words in 7 days", 0.62)
-                figure(model.stats.words.formatted(), "words in total", 0.38)
+                figure(week.formatted(), "words in 7 days", 0.62)
+                figure(model.insights.words.formatted(), "words in total", 0.38)
             }
         }.padding(22).frame(maxWidth: .infinity, alignment: .leading).background(Look.black, in: .rect(cornerRadius: 16))
 
@@ -75,14 +91,18 @@ struct HomePage: View {
             VStack(alignment: .leading, spacing: 7) {
                 key("Keep listening without holding", "Double-tap \(model.talkKey.short), or press Space while holding")
                 key("Cancel", "Esc")
-                key("Paste, or copy, the last one again", "⌃⌘V, ⌃⌘C")
+                key("Paste, or copy, the last one again", "\(model.shortcuts[.pasteLast]!.shown), \(model.shortcuts[.copyLast]!.shown)")
                 key("Tidy up what I said", "Tap Shift while holding")
+                key("Tell it what to do with the selected text", "Tap Control while holding")
+                key("Rewrite the selected text", "⌃⌥1 to ⌃⌥9")
+                key("Open the scratchpad", model.shortcuts[.notes]!.shown)
             }
         }
         if !model.entries.isEmpty {
             VStack(alignment: .leading, spacing: 10) { Label2("Latest"); Plate { ForEach(Array(model.entries.prefix(3).enumerated()), id: \.element.id) { i, e in if i > 0 { Hair() }; EntryRow(model: model, e: e) } } }
         }
     }
+    private var week: Int { (0..<7).reduce(0) { $0 + (model.insights.days[Store.day(Date(timeIntervalSinceNow: -Double($1) * 86400))] ?? 0) } }
     private func figure(_ n: String, _ l: String, _ o: Double) -> some View {
         VStack(alignment: .leading, spacing: 3) { Text(n).font(.system(size: 46, weight: .semibold)).tracking(-1.4).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6); Text(l).font(.system(size: 12)) }.foregroundStyle(Look.onBlack.opacity(o))
     }
@@ -129,9 +149,14 @@ struct EntryRow: View {
                 Spacer()
                 if editing { Button("Save") { save() }.buttonStyle(InkButton()); Button("Cancel") { editing = false }.buttonStyle(QuietButton()) }
                 else {
+                    if let s = e.sound {
+                        icon(Player.shared.playing == s ? "stop.fill" : "play", Player.shared.playing == s ? "Stop" : "Play the recording") { if !Player.shared.toggle(s) { model.notice = "That recording has gone" } }
+                        icon("arrow.clockwise", "Do it again from the recording") { model.again(e) }
+                    }
+                    if e.before != nil { icon("arrow.uturn.backward", "Swap between your words and the rewrite") { model.undoRewrite(e) } }
                     icon("doc.on.doc", "Copy") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(e.text, forType: .string); model.notice = "Copied" }
                     icon("pencil", "Fix a mistake") { draft = e.text; lessons = []; editing = true }
-                    icon("trash", "Delete") { try? model.store.delete(e.id); model.refresh() }
+                    icon("trash", "Delete") { model.delete(e) }
                 }
             }.font(.system(size: 11.5)).foregroundStyle(Look.soft)
             if editing { TextEditor(text: $draft).font(.system(size: 14)).scrollContentBackground(.hidden).frame(minHeight: 60).padding(6).background(Look.ground, in: .rect(cornerRadius: 8)) }
@@ -154,10 +179,10 @@ struct HistoryPage: View {
     @State private var sure = false
     var body: some View {
         HStack(alignment: .top) {
-            Heading("History", "Saved on this Mac only. Sound is never saved.")
+            Heading("History", model.keepSound ? "Saved on this Mac only. Recordings go after 14 days." : "Saved on this Mac only. Sound is not kept.")
             Spacer()
             if !model.entries.isEmpty || !model.search.isEmpty { Button("Delete all") { sure = true }.buttonStyle(QuietButton()) }
-        }.confirmationDialog("Delete all history?", isPresented: $sure) { Button("Delete all", role: .destructive) { try? model.store.deleteHistory(); model.refresh() } } message: { Text("This cannot be undone. Your dictionary stays.") }
+        }.confirmationDialog("Delete all history?", isPresented: $sure) { Button("Delete all", role: .destructive) { model.deleteAll() } } message: { Text("This cannot be undone. Any recordings go too. Your dictionary and notes stay.") }
         HStack(spacing: 8) { Image(systemName: "magnifyingglass").foregroundStyle(Look.soft); TextField("Search", text: $model.search).textFieldStyle(.plain) }.font(.system(size: 14)).padding(.horizontal, 14).frame(height: 36).glassEffect(.regular, in: .capsule)
         if model.entries.isEmpty { Text(model.search.isEmpty ? "Nothing yet. Hold \(model.talkKey.short) in any app and speak." : "No match.").font(.system(size: 14)).foregroundStyle(Look.soft) }
         else { Plate { LazyVStack(spacing: 0) { ForEach(Array(model.entries.enumerated()), id: \.element.id) { i, e in if i > 0 { Hair() }; EntryRow(model: model, e: e) } } } }
@@ -224,19 +249,33 @@ struct SettingsPage: View {
         Plate {
             row("Talk key", model.talkKey == .fn ? "If the emoji window ever opens, go to System Settings, Keyboard, and set “Press 🌐 key to” to “Do Nothing”." : nil) { Picker("", selection: $model.talkKey) { ForEach(TalkKey.allCases) { Text($0.name).tag($0) } }.labelsHidden().fixedSize() }
             if model.flowRunning { Hair(); row("Wispr Flow is open", "Give the two apps different keys, or quit Flow, so they do not both answer.") { EmptyView() } }
+            Hair(); row("Mouse button", "Hold it to talk, like the key.") { Picker("", selection: $model.button) { ForEach(TalkButton.allCases) { Text($0.name).tag($0) } }.labelsHidden().fixedSize() }
             Hair(); row("Microphone", "The built-in one starts faster than AirPods.") { Picker("", selection: $model.micUID) { Text("Same as the Mac").tag(""); ForEach(Mic.devices()) { Text($0.name).tag($0.id) } }.labelsHidden().fixedSize() }
             Hair(); row("Start when I log in", nil) { sw($model.startsAtLogin) }
         }
         Plate {
+            ForEach(Array(Job.allCases.enumerated()), id: \.element) { i, j in if i > 0 { Hair() }; row(j.name, nil) { ShortcutBox(model: model, job: j) } }
+        }
+        Plate {
+            row("Show the bar when I am not speaking", "Click it to start. Drag it to another edge. Right-click to hide it for an hour.") { sw($model.showBar) }
+            Hair(); row("Where the bar sits", nil) { Picker("", selection: $model.barEdge) { ForEach(BarEdge.allCases) { Text($0.name).tag($0) } }.labelsHidden().fixedSize() }
+            Hair(); row("Appearance", nil) { Picker("", selection: $model.theme) { ForEach(Model.Theme.allCases) { Text($0.name).tag($0) } }.labelsHidden().fixedSize() }
+        }
+        Plate {
             row("Show words as I speak", nil) { sw($model.liveWords) }
-            Hair(); row("Take out ums and repeats", nil) { sw($model.removeFillers) }
             Hair(); row("Spoken commands", "“New line”, “new paragraph” and “scratch that”.") { sw($model.spokenCommands) }
             Hair(); row("Sounds when it starts and stops", nil) { sw($model.sounds) }
         }
         Plate {
             row("Keep history", nil) { Picker("", selection: $model.keep) { ForEach(Model.Keep.allCases) { Text($0.name).tag($0) } }.labelsHidden().fixedSize() }
-            Hair(); row("Tidy up what I said", Tidy.problem ?? "Ready. Tap Shift while holding the key.") { EmptyView() }
-            Hair(); row("Language", "British English only. Nothing is sent anywhere.") { EmptyView() }
+            Hair(); row("Keep recordings for 14 days", "Lets you play a dictation back, or try it again if it came out wrong. Off unless you want it.") { sw($model.keepSound) }
+            Hair(); row("Notice when I fix a word", "Looks at the text box again 20 seconds after pasting, and offers to remember names you corrected.") { sw($model.noticeFixes) }
+            Hair(); row("iPhone and other Macs", "Sends your words, snippets, rewrites and notes as one file.") {
+                HStack { Button("Send") { if let u = model.fileToSend(), let v = NSApp.keyWindow?.contentView { NSSharingServicePicker(items: [u]).show(relativeTo: .init(x: v.bounds.midX, y: v.bounds.midY, width: 1, height: 1), of: v, preferredEdge: .minY) } }.buttonStyle(QuietButton())
+                    Button("Bring in") { let p = NSOpenPanel(); p.allowedContentTypes = [UTType(filenameExtension: "hark") ?? .json]; if p.runModal() == .OK, let u = p.url { model.bringIn(u) } }.buttonStyle(QuietButton()) }
+            }
+            Hair(); row("Tidy up what I said", Writer.problem ?? "Ready. Tap Shift while holding the key.") { EmptyView() }
+            Hair(); row("Language", "British English only. Everything happens on this Mac. The one exception is asking it to search, which opens Google in your browser.") { EmptyView() }
         }
     }
     private func sw(_ b: Binding<Bool>) -> some View { Toggle("", isOn: b).labelsHidden().toggleStyle(.switch) }

@@ -1,0 +1,27 @@
+// Settings for every part of the iPhone app.
+// To run it on your own iPhone, make a file called Local.xcconfig beside this one with two lines:
+//   HARK_ID = com.yourname.hark
+//   DEVELOPMENT_TEAM = YOURTEAMID
+// Git ignores that file, so your details stay on your Mac.
+
+HARK_ID = local.hark.phone
+HARK_GROUP = group.$(HARK_ID)
+DEVELOPMENT_TEAM =
+
+IPHONEOS_DEPLOYMENT_TARGET = 26.0
+TARGETED_DEVICE_FAMILY = 1
+SDKROOT = iphoneos
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+SWIFT_VERSION = 5.0
+SWIFT_EMIT_LOC_STRINGS = NO
+CODE_SIGN_STYLE = Automatic
+CURRENT_PROJECT_VERSION = 1
+MARKETING_VERSION = 1.0
+GENERATE_INFOPLIST_FILE = YES
+DEVELOPMENT_LANGUAGE = en-GB
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+DEAD_CODE_STRIPPING = YES
+ALWAYS_SEARCH_USER_PATHS = NO
+ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO
+
+#include? "Local.xcconfig"

@@ -4,7 +4,7 @@ import Speech
 /// One dictation. Two copies of Apple's British English model listen at once: one is accurate and gives the
 /// final text, the other is quick and only fills the bar while you speak. The quick one is dropped on release,
 /// so it does not hold up the final text.
-final class Take: @unchecked Sendable {
+public final class Take: @unchecked Sendable {
     private let final: SpeechTranscriber, finalAnalyzer: SpeechAnalyzer
     private let live: SpeechTranscriber?, liveAnalyzer: SpeechAnalyzer?
     private let finalIn: AsyncStream<AnalyzerInput>, finalFeed: AsyncStream<AnalyzerInput>.Continuation
@@ -14,7 +14,7 @@ final class Take: @unchecked Sendable {
     private var liveTask: Task<Void, Never>?
     private let lock = NSLock()
     private var _lastLive = ""
-    var lastLive: String { lock.withLock { _lastLive } }
+    public var lastLive: String { lock.withLock { _lastLive } }
 
     init(locale: Locale, format: AVAudioFormat, live wantsLive: Bool) {
         let opts = SpeechAnalyzer.Options(priority: .userInitiated, modelRetention: .processLifetime)
@@ -31,9 +31,9 @@ final class Take: @unchecked Sendable {
             try? await liveAnalyzer?.prepareToAnalyze(in: format)
         }
     }
-    func warmed() async throws { try await ready.value }
+    public func warmed() async throws { try await ready.value }
 
-    func begin(onLive: @escaping @Sendable (String) -> Void) {
+    public func begin(onLive: @escaping @Sendable (String) -> Void) {
         text = Task { [final, finalAnalyzer, finalIn, ready] in
             try await ready!.value
             let collect = Task { () throws -> String in
@@ -64,10 +64,10 @@ final class Take: @unchecked Sendable {
         }
     }
 
-    func feed(_ b: AVAudioPCMBuffer) { let i = AnalyzerInput(buffer: b); finalFeed.yield(i); if live != nil { liveFeed.yield(i) } }
+    public func feed(_ b: AVAudioPCMBuffer) { let i = AnalyzerInput(buffer: b); finalFeed.yield(i); if live != nil { liveFeed.yield(i) } }
 
     /// Final text. If the model ever stalls, the words from the bar are used rather than losing what was said.
-    func finish() async throws -> String {
+    public func finish() async throws -> String {
         finalFeed.finish(); liveFeed.finish()
         Task { [liveAnalyzer] in await liveAnalyzer?.cancelAndFinishNow() }
         guard let text else { return "" }
@@ -86,38 +86,45 @@ final class Take: @unchecked Sendable {
             return fallback
         }
     }
-    func cancel() {
+    public func cancel() {
         finalFeed.finish(); liveFeed.finish(); text?.cancel(); liveTask?.cancel()
         Task { [finalAnalyzer, liveAnalyzer] in await finalAnalyzer.cancelAndFinishNow(); await liveAnalyzer?.cancelAndFinishNow() }
     }
 }
 
+#if os(macOS)
+public let thisDevice = "Mac"
+#else
+public let thisDevice = "iPhone"
+#endif
+
 /// Keeps the next take loaded so a key press never waits for the model.
-final class Recogniser: @unchecked Sendable {
-    static let locale = Locale(identifier: "en_GB")
-    private(set) var format: AVAudioFormat?
+public final class Recogniser: @unchecked Sendable {
+    public init() {}
+    public static let locale = Locale(identifier: "en_GB")
+    public private(set) var format: AVAudioFormat?
     private var next: Take?, nextHasLive = true
     private let lock = NSLock()
 
-    enum Problem: LocalizedError {
+    public enum Problem: LocalizedError {
         case notInstalled, unavailable
-        var errorDescription: String? {
+        public var errorDescription: String? {
             switch self {
-            case .notInstalled: "Apple's British English speech model is not on this Mac yet"
-            case .unavailable: "Apple's speech model is not available on this Mac"
+            case .notInstalled: "Apple's British English speech model is not on this \(thisDevice) yet"
+            case .unavailable: "Apple's speech model is not available on this \(thisDevice)"
             }
         }
     }
 
-    static func isInstalled() async -> Bool { await SpeechTranscriber.installedLocales.contains { $0.identifier(.bcp47) == "en-GB" } }
+    public static func isInstalled() async -> Bool { await SpeechTranscriber.installedLocales.contains { $0.identifier(.bcp47) == "en-GB" } }
 
     /// Asks macOS to fetch the model from Apple. Only runs when the owner presses the button.
-    static func install() async throws {
+    public static func install() async throws {
         let t = SpeechTranscriber(locale: locale, preset: .transcription)
         try await AssetInventory.assetInstallationRequest(supporting: [t])?.downloadAndInstall()
     }
 
-    func load(live: Bool) async throws {
+    public func load(live: Bool) async throws {
         guard SpeechTranscriber.isAvailable else { throw Problem.unavailable }
         guard await Self.isInstalled() else { throw Problem.notInstalled }
         let probe = SpeechTranscriber(locale: Self.locale, preset: .transcription)
@@ -131,12 +138,12 @@ final class Recogniser: @unchecked Sendable {
         warm(live: live)
     }
 
-    func warm(live: Bool) {
+    public func warm(live: Bool) {
         guard let format else { return }
         lock.withLock { next = Take(locale: Self.locale, format: format, live: live); nextHasLive = live }
     }
 
-    func take(live: Bool) -> Take? {
+    public func take(live: Bool) -> Take? {
         guard let format else { return nil }
         let t: Take = lock.withLock {
             defer { next = nil }
@@ -144,5 +151,23 @@ final class Recogniser: @unchecked Sendable {
             return Take(locale: Self.locale, format: format, live: live)
         }
         return t
+    }
+}
+
+/// Changes the microphone's sound into the format the speech model wants, piece by piece.
+public final class Resampler {
+    private let c: AVAudioConverter
+    public init?(from: AVAudioFormat, to: AVAudioFormat) { guard let c = AVAudioConverter(from: from, to: to) else { return nil }; c.primeMethod = .none; self.c = c }
+    /// Pass nil once at the end to get the last few milliseconds out.
+    public func convert(_ b: AVAudioPCMBuffer?) -> AVAudioPCMBuffer? {
+        let cap = AVAudioFrameCount(Double(b?.frameLength ?? 0) * c.outputFormat.sampleRate / c.inputFormat.sampleRate) + 512
+        guard let out = AVAudioPCMBuffer(pcmFormat: c.outputFormat, frameCapacity: cap) else { return nil }
+        var given = false
+        c.convert(to: out, error: nil) { _, status in
+            guard let b else { status.pointee = .endOfStream; return nil }
+            if given { status.pointee = .noDataNow; return nil }
+            given = true; status.pointee = .haveData; return b
+        }
+        return out.frameLength > 0 ? out : nil
     }
 }

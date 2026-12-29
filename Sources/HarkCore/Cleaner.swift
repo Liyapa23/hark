@@ -2,7 +2,7 @@ import Foundation
 
 /// One word or phrase the owner has taught the app.
 /// `heard` lists what the speech model tends to write; empty means "just get the spelling and capitals right".
-public struct Term: Equatable, Identifiable, Hashable {
+public struct Term: Equatable, Identifiable, Hashable, Sendable {
     public var id: Int64
     public var write: String
     public var heard: [String]
@@ -12,31 +12,45 @@ public struct Term: Equatable, Identifiable, Hashable {
 public struct CleanOptions: Equatable {
     public var removeFillers = true
     public var spokenCommands = true
-    public init(removeFillers: Bool = true, spokenCommands: Bool = true) {
-        self.removeFillers = removeFillers; self.spokenCommands = spokenCommands
+    public var style = Style.formal
+    public init(removeFillers: Bool = true, spokenCommands: Bool = true, style: Style = .formal) {
+        self.removeFillers = removeFillers; self.spokenCommands = spokenCommands; self.style = style
     }
 }
 
 /// Turns what the speech model wrote into what gets pasted.
 public struct Cleaner {
     public var terms: [Term]
+    public var snippets: [Snippet]
     public var options: CleanOptions
     /// True when a word is ordinary English. Near-miss matching leaves ordinary words alone.
     public var isOrdinaryWord: (String) -> Bool
 
-    public init(terms: [Term] = [], options: CleanOptions = .init(), isOrdinaryWord: @escaping (String) -> Bool = { _ in false }) {
-        self.terms = terms; self.options = options; self.isOrdinaryWord = isOrdinaryWord
+    public init(terms: [Term] = [], snippets: [Snippet] = [], options: CleanOptions = .init(), isOrdinaryWord: @escaping (String) -> Bool = { _ in false }) {
+        self.terms = terms; self.snippets = snippets; self.options = options; self.isOrdinaryWord = isOrdinaryWord
     }
 
-    public func clean(_ raw: String) -> String {
+    public func clean(_ raw: String) -> String { complete(prepare(raw)) }
+
+    /// First half: ums, spoken commands, money. An AI rewrite, if there is one, goes between the halves,
+    /// so it can never change a name or a snippet.
+    public func prepare(_ raw: String) -> String {
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !s.isEmpty else { return "" }
         if options.removeFillers { s = Self.dropStutters(Self.dropFillers(s)) }
         if options.spokenCommands { s = Self.applyCommands(s) }
         // "12,500 pounds" and "3 million pounds" become "£12,500" and "£3 million".
         s = s.sub("(?<![\\p{L}\\p{N}£$€.,])(\\d[\\d,]*(?:\\.\\d+)?)((?:\\s(?:thousand|million|billion|trillion))?)\\s(?:pounds|quid)\\b(?!\\s+of\\b)", "£$1$2", ci: true)
-        s = applyTerms(s)
         return Self.tidySpacing(s)
+    }
+
+    /// Second half: style, then names and snippets.
+    public func complete(_ prepared: String) -> String {
+        guard !prepared.isEmpty else { return "" }
+        // A snippet said on its own goes in exactly as written, with no full stop added.
+        let alone = Self.letters(prepared)
+        if let s = snippets.first(where: { Self.letters($0.trigger) == alone && !alone.isEmpty }) { return s.text }
+        return Self.tidySpacing(applyTerms(options.style.apply(to: prepared, ordinary: isOrdinaryWord)))
     }
 
     // MARK: Ums and stutters
@@ -69,6 +83,8 @@ public struct Cleaner {
     static let stutterWords = "the|a|an|i|to|and|of|in|is|it|we|you|for|on|with|so|but|my|our|this|i'm|it's|we're"
     static func dropStutters(_ s: String) -> String {
         let out = s.sub("\\b(\(stutterWords))(?:,?\\s+\\1\\b)+", "$1", ci: true)
+            // "Can you? Can you check" is one start said twice.
+            .sub("\\b(\\p{L}+ \\p{L}+(?: \\p{L}+)?)[?,] +(\\1 \\p{L})", "$2", ci: true)
         // A pause after a joining word makes the model end the sentence: "the list and? Send it" is one sentence.
         guard let re = try? NSRegularExpression(pattern: "\\b(?:and|but|the|an|my|your|our)([.?!])\\s+(\\p{Lu})(?=\\p{Ll})") else { return out }
         let ns = out as NSString, r = NSMutableString(string: out)
@@ -98,7 +114,7 @@ public struct Cleaner {
     // MARK: Names and phrases
 
     func applyTerms(_ s: String) -> String {
-        guard !terms.isEmpty else { return s }
+        guard !terms.isEmpty || !snippets.isEmpty else { return s }
         // Every phrase to look for, longest first so "Long Way Round" wins over "Long".
         var rules: [(find: String, write: String)] = []
         for t in terms {
@@ -106,6 +122,7 @@ public struct Cleaner {
                 rules.append((h, t.write))
             }
         }
+        for x in snippets where !x.trigger.trimmingCharacters(in: .whitespaces).isEmpty { rules.append((x.trigger, x.text)) }
         rules.sort { $0.find.count > $1.find.count }
 
         // Work on pieces so text already replaced is never matched again.

@@ -38,6 +38,22 @@ enum Check {
     final class First: @unchecked Sendable { var ms = -1; private let l = NSLock(); func mark(_ b: Date) { l.withLock { if ms < 0 { ms = Int(Date().timeIntervalSince(b) * 1000) } } } }
 }
 
+/// `Hark --check-meeting mine.wav theirs.wav` runs two recordings through the meeting path at once, twice as fast as speech.
+enum MeetingCheck {
+    static func run(_ files: [String]) async {
+        do {
+            let r = Recogniser(); try await r.load(live: false)
+            let liners = ["Me", "Others"].map { who in Liner(r) { at, s in print("\(who) \(clock(at)) \(s)") }! }
+            await withTaskGroup(of: Void.self) { g in for (l, path) in zip(liners, files) { g.addTask {
+                guard let f = try? AVAudioFile(forReading: URL(fileURLWithPath: path), commonFormat: .pcmFormatFloat32, interleaved: false) else { print("cannot read \(path)"); return }
+                let n = AVAudioFrameCount(f.processingFormat.sampleRate * 0.02)
+                while f.framePosition < f.length, let b = AVAudioPCMBuffer(pcmFormat: f.processingFormat, frameCapacity: n), (try? f.read(into: b, frameCount: n)) != nil { l.hear(b); try? await Task.sleep(for: .milliseconds(10)) }
+                await l.finish()
+            } } }
+        } catch { print("FAILED: \(error.localizedDescription)") }
+    }
+}
+
 /// `Hark --check-paste` tries the paste step on a private clipboard and a text box that is never shown.
 @MainActor
 enum PasteCheck {
@@ -115,6 +131,11 @@ enum Shots {
             try! store.add(raw: e.0, text: e.0, app: e.1, seconds: 4, waitMs: 180 + i * 12, at: Date(timeIntervalSinceNow: Double(-i) * 1500))
         }
         try! store.teach("Beehiiv", heard: ["bee hive", "be hive"]); try! store.teach("HubSpot"); try! store.teach("https://example.com/book", heard: ["my booking link"])
+        try! store.save(Snippet(trigger: "my sign off", text: "Best wishes,\nJo")); try! store.save(Snippet(trigger: "studio address", text: "Unit 4, 12 Example Street, London"))
+        try! store.save(Note(body: "Questions for Thursday\nWhat changed since we last spoke?\nWho decides, and by when?", pinned: true)); try! store.save(Note(body: "Packing list\nTwo cameras, spare cards, tripod", edited: Date(timeIntervalSinceNow: -7200)))
+        for i in 0..<150 where (i * 7) % 5 != 3 { try! store.count(words: (i * 137) % 900 + 40, seconds: Double((i * 137) % 900 + 40) / 2.4, app: ["Mail", "Slack", "Notes", "Messages"][i % 4], fixes: i % 9, at: Date(timeIntervalSinceNow: -Double(i) * 86400)) }
+        try! store.save(Meeting(title: "Planning call", seconds: 1830, lines: [.init(me: true, at: 4, text: "Shall we start with the dates?"), .init(me: false, at: 9, text: "Yes. The venue can do the twelfth or the nineteenth."), .init(me: true, at: 17, text: "The nineteenth is better for us.")], summary: "**Summary**\nThe event moves to the nineteenth.\n\n**To do**\nConfirm the venue."))
+        m.meetings.refresh(); m.hints = [.init(write: "Brightwell", heard: "bright well")]
         m.refresh()
         try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
         Task {
@@ -126,10 +147,13 @@ enum Shots {
                     try? await Task.sleep(for: .milliseconds(350))
                     save(w.contentView!, "\(folder)/\(p.rawValue.lowercased())-\(dark ? "dark" : "light").png"); w.orderOut(nil)
                 }
-                m.phase = .listening; m.level = 0.06; m.words = "Can you check slide four before we send it"; m.handsFree = dark
-                let v = NSHostingView(rootView: BarView(model: m).background(Look.ground)); v.frame = .init(x: 0, y: 0, width: 620, height: 90)
+                m.level = 0.06; m.words = "Can you check slide four before we send it"; m.handsFree = dark
+                for (name, ph) in [("bar", Model.Phase.listening), ("bar-rest", .idle), ("bar-undo", .cancelled), ("bar-done", .rewritten), ("bar-working", .working("Polish"))] {
+                m.phase = ph
+                let v = NSHostingView(rootView: BarView(model: m).frame(width: 620, height: 90).background(Look.ground)); v.frame = .init(x: 0, y: 0, width: 620, height: 90)
                 let w = NSWindow(contentRect: v.frame, styleMask: .borderless, backing: .buffered, defer: false); w.isReleasedWhenClosed = false; w.contentView = v; w.setFrameOrigin(.init(x: 40, y: 60)); w.orderBack(nil)
-                try? await Task.sleep(for: .milliseconds(350)); save(v, "\(folder)/bar-\(dark ? "dark" : "light").png"); w.orderOut(nil)
+                try? await Task.sleep(for: .milliseconds(350)); save(v, "\(folder)/\(name)-\(dark ? "dark" : "light").png"); w.orderOut(nil)
+                }
             }
             try? FileManager.default.removeItem(at: tmp); UserDefaults.standard.removePersistentDomain(forName: suite)
             exit(0)

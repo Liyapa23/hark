@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+	<key>HarkGroup</key><string>$(HARK_GROUP)</string>
+	<key>NSMicrophoneUsageDescription</key><string>Hark turns what you say into text on this iPhone. Sound is never saved or sent anywhere.</string>
+	<key>NSSupportsLiveActivities</key><true/>
+	<key>UIBackgroundModes</key><array><string>audio</string></array>
+	<key>CFBundleURLTypes</key>
+	<array><dict>
+		<key>CFBundleURLName</key><string>$(HARK_ID)</string>
+		<key>CFBundleURLSchemes</key><array><string>hark</string></array>
+	</dict></array>
+	<key>UTExportedTypeDeclarations</key>
+	<array><dict>
+		<key>UTTypeIdentifier</key><string>local.hark.file</string>
+		<key>UTTypeDescription</key><string>Hark words and notes</string>
+		<key>UTTypeConformsTo</key><array><string>public.json</string></array>
+		<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>hark</string></array></dict>
+	</dict></array>
+	<key>CFBundleDocumentTypes</key>
+	<array><dict>
+		<key>CFBundleTypeName</key><string>Hark words and notes</string>
+		<key>CFBundleTypeRole</key><string>Editor</string>
+		<key>LSHandlerRank</key><string>Owner</string>
+		<key>LSItemContentTypes</key><array><string>local.hark.file</string></array>
+	</dict></array>
+	<key>LSSupportsOpeningDocumentsInPlace</key><false/>
+</dict></plist>

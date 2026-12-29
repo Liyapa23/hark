@@ -56,6 +56,18 @@ final class Paster: NSObject, NSPasteboardItemDataProvider {
         self.saved = (board.changeCount, saved.items)
     }
 
+    /// The selected text, for apps that do not share it through Accessibility. Presses Copy, then puts the clipboard back.
+    func copySelection() async -> String? {
+        if IsSecureEventInputEnabled() { return nil }
+        remember(); let was = board.changeCount
+        Self.press(kVK_ANSI_C)
+        for _ in 0..<60 where board.changeCount == was { try? await Task.sleep(for: .milliseconds(5)) }
+        guard board.changeCount != was else { return nil }
+        let s = board.string(forType: .string)
+        lastRead = nil; await restore(board.changeCount)
+        return s
+    }
+
     func leave(_ s: String) { board.clearContents(); board.setString(s, forType: .string) }
 
     // macOS always asks for the text on the main thread.
@@ -63,11 +75,12 @@ final class Paster: NSObject, NSPasteboardItemDataProvider {
         MainActor.assumeIsolated { _ = item.setString(text, forType: type); lastRead = CFAbsoluteTimeGetCurrent() }
     }
 
-    static func pressPaste() {
+    static func pressPaste() { press(kVK_ANSI_V) }
+    static func press(_ key: Int) {
         let src = CGEventSource(stateID: .privateState)
         src?.userData = Keys.ourMark
         for down in [true, false] {
-            let e = CGEvent(keyboardEventSource: src, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: down)
+            let e = CGEvent(keyboardEventSource: src, virtualKey: CGKeyCode(key), keyDown: down)
             e?.flags = .maskCommand
             e?.setIntegerValueField(.eventSourceUserData, value: Keys.ourMark)
             e?.post(tap: .cghidEventTap)
@@ -77,16 +90,27 @@ final class Paster: NSObject, NSPasteboardItemDataProvider {
 
 /// Reads the few characters before the cursor, so new text gets a space and the right capital.
 enum Cursor {
-    static func before(pid: pid_t) -> String? {
+    /// The text box in use, never a password box.
+    static func box(pid: pid_t) -> AXUIElement? {
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.15)
         var f: CFTypeRef?
         guard AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &f) == .success, let f, CFGetTypeID(f) == AXUIElementGetTypeID() else { return nil }
         let el = f as! AXUIElement
         AXUIElementSetMessagingTimeout(el, 0.15)
-        var sub: CFTypeRef?
-        AXUIElementCopyAttributeValue(el, kAXSubroleAttribute as CFString, &sub)
-        if sub as? String == kAXSecureTextFieldSubrole { return nil }
+        return text(el, kAXSubroleAttribute) == kAXSecureTextFieldSubrole ? nil : el
+    }
+    static func text(_ el: AXUIElement, _ name: String) -> String? { var v: CFTypeRef?; return AXUIElementCopyAttributeValue(el, name as CFString, &v) == .success ? v as? String : nil }
+    static func selected(pid: pid_t) -> String? { box(pid: pid).flatMap { text($0, kAXSelectedTextAttribute) } }
+    /// The title of the window in front, to tell Gmail from the rest of a browser.
+    static func title(pid: pid_t) -> String {
+        let app = AXUIElementCreateApplication(pid); AXUIElementSetMessagingTimeout(app, 0.15); var w: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(app, kAXFocusedWindowAttribute as CFString, &w) == .success, let w, CFGetTypeID(w) == AXUIElementGetTypeID() else { return "" }
+        return text(w as! AXUIElement, kAXTitleAttribute) ?? ""
+    }
+
+    static func before(pid: pid_t) -> String? {
+        guard let el = box(pid: pid) else { return nil }
         var r: CFTypeRef?
         guard AXUIElementCopyAttributeValue(el, kAXSelectedTextRangeAttribute as CFString, &r) == .success, let r, CFGetTypeID(r) == AXValueGetTypeID() else { return nil }
         var range = CFRange()

@@ -6,10 +6,13 @@
 <key>CFBundleExecutable</key><string>Hark</string>
 <key>CFBundleIconFile</key><string>Hark</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>2.0</string>
+<key>CFBundleVersion</key><string>2</string>
 <key>CFBundleDevelopmentRegion</key><string>en-GB</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>LSUIElement</key><true/>
 <key>NSMicrophoneUsageDescription</key><string>Hark listens only while you hold the talk key, and turns what you say into text on this Mac.</string>
+<key>NSAudioCaptureUsageDescription</key><string>Only while you record meeting notes, Hark also listens to the Mac's own sound, so it can write down what the other people say.</string>
+<key>CFBundleDocumentTypes</key><array><dict><key>CFBundleTypeName</key><string>Hark words and notes</string><key>CFBundleTypeRole</key><string>Editor</string><key>LSHandlerRank</key><string>Owner</string><key>LSItemContentTypes</key><array><string>local.hark.file</string></array></dict></array>
+<key>UTExportedTypeDeclarations</key><array><dict><key>UTTypeIdentifier</key><string>local.hark.file</string><key>UTTypeDescription</key><string>Hark words and notes</string><key>UTTypeConformsTo</key><array><string>public.json</string></array><key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>hark</string></array></dict></dict></array>
 </dict></plist>
